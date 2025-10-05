@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HangMan Game</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      .game-over-message {
+        font-size: 40px;
+        font-weight: bold;
+        color: white;
+        background-color: #009688;
+        width: 90%;
+        height: 250px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: absolute;
+        top: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: none;
+        z-index: 999;
+      }
+      .container {
+        width: 1000px;
+        margin: 30px auto;
+        header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 10px 0;
+          margin-bottom: 10px;
+          border-bottom: 2px solid #eee;
+          h1 {
+            font-size: 16px;
+          }
+          .category {
+            font-size: 16px;
+            display: flex;
+            span {
+              display: block;
+              font-size: inherit;
+              font-weight: bold;
+              color: red;
+            }
+          }
+        }
+        .game {
+          .controler {
+            display: flex;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #eee;
+            .hangman {
+              width: 50%;
+              background-color: #f5f5f5;
+              height: 350px;
+              padding: 20px 0px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              gap: 15px;
+              .structure {
+                width: 170px;
+                height: 100%;
+                position: relative;
+                span {
+                  display: block;
+                  background-color: black;
+                  position: absolute;
+                  display: none;
+                  &.stand {
+                    width: 71px;
+                    height: 4px;
+                    bottom: 0;
+                    left: 0;
+                  }
+                  &.bar {
+                    width: 4px;
+                    height: 100%;
+                    bottom: 0;
+                    left: 34px;
+                  }
+                  &.catch-bar {
+                    width: 130px;
+                    height: 4px;
+                    top: 20px;
+                    left: 34px;
+                  }
+                  &.rope {
+                    width: 4px;
+                    height: 50px;
+                    top: 20px;
+                    left: 161px;
+                  }
+                  &.head {
+                    width: 51px;
+                    height: 51px;
+                    top: 75px;
+                    left: 136px;
+                    border-radius: 50%;
+                    border: 4px solid;
+                    background-color: transparent;
+                    &::before {
+                      content: "";
+                      position: absolute;
+                      width: 60px;
+                      height: 60px;
+                      border: 4px dashed;
+                      border-radius: 50%;
+                      top: 50%;
+                      left: 50%;
+                      transform: translate(-50%, -50%);
+                    }
+                  }
+                  &.body {
+                    width: 4px;
+                    height: 100px;
+                    left: 161px;
+                    top: 126px;
+                  }
+                  &.hands {
+                    width: 50px;
+                    height: 4px;
+                    top: 156px;
+                    left: 160px;
+                    transform: rotate(-30deg);
+                    &::before {
+                      content: "";
+                      background-color: black;
+                      position: absolute;
+                      width: 50px;
+                      height: 4px;
+                      top: -20px;
+                      left: -75%;
+                      transform: rotate(60deg);
+                    }
+                  }
+                  &.legs {
+                    width: 50px;
+                    height: 4px;
+                    top: 235px;
+                    left: 160px;
+                    transform: rotate(30deg);
+                    &::before {
+                      content: "";
+                      background-color: black;
+                      position: absolute;
+                      width: 50px;
+                      height: 4px;
+                      top: 20px;
+                      left: -75%;
+                      transform: rotate(-60deg);
+                    }
+                  }
+                }
+              }
+            }
+            .letters {
+              width: 50%;
+              padding: 20px;
+              display: flex;
+              justify-content: center;
+              align-content: flex-start;
+              flex-wrap: wrap;
+              gap: 10px;
+              button {
+                background-color: #009688;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-size: 30px;
+                font-weight: bold;
+                color: white;
+                width: 57px;
+                height: 57px;
+                border: none;
+                cursor: pointer;
+                &:hover {
+                  outline: none;
+                }
+                &.clicked {
+                  background-color: #d3d3d3;
+                  pointer-events: none;
+                }
+              }
+            }
+          }
+          .word {
+            padding: 20px;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            .letter {
+              width: 60px;
+              height: 60px;
+              background-color: #fdfdfd;
+              border-bottom: 3px solid black;
+              color: transparent;
+              font-size: 30px;
+              font-weight: bold;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              &.visible {
+                color: black;
+              }
+            }
+            .dash {
+              background-color: black;
+              height: 4px;
+              width: 20px;
+              margin: 0 15px;
+            }
+          }
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="game-over-message">
+      Game Over, The Word Is <span>Test</span>
+    </div>
+    <div class="container">
+      <header>
+        <h1>Hangman</h1>
+        <div class="category">Word From : <span>Countries</span></div>
+      </header>
+      <div class="game">
+        <div class="controler">
+          <div class="hangman">
+            <div class="structure">
+              <span class="stand"></span>
+              <span class="bar"></span>
+              <span class="catch-bar"></span>
+              <span class="rope"></span>
+              <span class="head"></span>
+              <span class="body"></span>
+              <span class="hands"></span>
+              <span class="legs"></span>
+            </div>
+          </div>
+          <div class="letters">
+            <button>A</button>
+            <button>B</button>
+            <button>C</button>
+            <button>D</button>
+            <button>E</button>
+            <button>F</button>
+            <button>G</button>
+            <button>H</button>
+            <button>I</button>
+            <button>J</button>
+            <button>K</button>
+            <button>L</button>
+            <button>M</button>
+            <button>N</button>
+            <button>O</button>
+            <button>P</button>
+            <button>Q</button>
+            <button>R</button>
+            <button>S</button>
+            <button>T</button>
+            <button>U</button>
+            <button>V</button>
+            <button>W</button>
+            <button>X</button>
+            <button>Y</button>
+            <button>Z</button>
+          </div>
+        </div>
+        <div class="word"></div>
+      </div>
+    </div>
+    <script>
+      const words = {
+        programming: [
+          "php",
+          "javascript",
+          "go",
+          "scala",
+          "fortran",
+          "r",
+          "mysql",
+          "python",
+        ],
+        movies: [
+          "Prestige",
+          "Inception",
+          "Parasite",
+          "Interstellar",
+          "Whiplash",
+          "Memento",
+          "Coco",
+          "Up",
+        ],
+        people: [
+          "Albert Einstein",
+          "Hitchcock",
+          "Alexander",
+          "Cleopatra",
+          "Mahatma Ghandi",
+        ],
+        countries: ["Syria", "Palestine", "Yemen", "Egypt", "Bahrain", "Qatar"],
+      };
+
+      const categoryEle = document.querySelector(".category span");
+      const wordDisplayEle = document.querySelector(".word ");
+      const lettersButton = document.querySelectorAll(".letters button");
+      const gameOverMessageWord = document.querySelector(
+        ".game-over-message span"
+      );
+
+      // Get The Randome Word And Generate The Wrod
+      function getRandomWord() {
+        const categorys = Object.keys(words);
+
+        const randomCategory =
+          categorys[Math.floor(categorys.length * Math.random())];
+        categoryEle.textContent = randomCategory;
+
+        const randomeWord =
+          words[randomCategory][
+            Math.floor(words[randomCategory].length * Math.random())
+          ];
+
+        gameOverMessageWord.textContent = randomeWord;
+
+        for (let i = 0; i < randomeWord.length; i++) {
+          if (randomeWord[i] !== " ") {
+            const letter = document.createElement("span");
+            letter.classList.add("letter");
+            letter.textContent = randomeWord[i].toUpperCase();
+            wordDisplayEle.appendChild(letter);
+          } else {
+            const dash = document.createElement("div");
+            dash.classList.add("dash");
+            wordDisplayEle.appendChild(dash);
+          }
+        }
+
+        lettersButton.forEach((letterButton) => {
+          letterButton.addEventListener("click", () =>
+            checkCurrectLetter(letterButton, randomeWord)
+          );
+        });
+      }
+
+      const hangmanElements = document.querySelectorAll(" .structure span");
+      const gameOverMessage = document.querySelector(".game-over-message");
+      const letters = document.querySelectorAll(".word *");
+      let mistakeCount = 0;
+
+      // Check the Correct Letter Of The Word
+      function checkCurrectLetter(letterButton, randomeWord) {
+        if (mistakeCount < hangmanElements.length) {
+          letterButton.classList.add("clicked");
+
+          if (
+            !randomeWord
+              .toLowerCase()
+              .includes(letterButton.textContent.toLowerCase())
+          ) {
+            hangmanElements[mistakeCount].style.display = "block";
+            mistakeCount++;
+          } else {
+            letters.forEach((ltr) => {
+              if (
+                ltr.textContent.toLowerCase() ===
+                letterButton.textContent.toLowerCase()
+              ) {
+                ltr.classList.add("visible");
+              }
+            });
+          }
+        } else {
+          gameOverMessage.style.display = "flex";
+          letters.forEach((e) => e.classList.add("clicked"));
+        }
+      }
+      "".toLowerCase;
+      window.addEventListener("load", () => {
+        getRandomWord();
+      });
+    </script>
+  </body>
+</html>
